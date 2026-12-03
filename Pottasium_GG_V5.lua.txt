@@ -1,0 +1,401 @@
+--[[
+    POTTASIUM.GG V5 PREMIUM
+    Roblox Studio LocalScript
+    Place in StarterPlayer > StarterPlayerScripts.
+
+    This is a standalone Roblox Studio hub.
+    Game-specific functionality can be connected through FeatureHandlers.
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+local Features = {
+    ["Combat Training"] = {
+        "Aim Trainer", "Target Dummy", "FOV Display",
+        "Aim Smoothness", "Target Selection", "Reaction Trainer",
+        "Hitbox Visualizer", "Damage Display", "Shooting Practice",
+        "Training Statistics"
+    },
+    ["Player Visuals"] = {
+        "Player Names", "Team Indicators", "Distance Display",
+        "Health Display", "Character Outlines", "Bounding Boxes",
+        "Player Count", "Team Colors", "Local Crosshair",
+        "Visual Debugger"
+    },
+    ["Rage & Combat Lab"] = {
+        "Combat Simulator", "Dummy Targeting", "Recoil Trainer",
+        "Fire Rate Display", "Weapon Statistics", "Hit Registration Test",
+        "Damage Simulator", "Combat Analytics", "Training Mode",
+        "Combat Notifications"
+    },
+    ["Movement"] = {
+        "Walk Speed Display", "Jump Statistics", "Movement Trainer",
+        "Sprint Toggle", "Movement Timer", "Velocity Display",
+        "Landing Effects", "Jump Counter", "Movement Analytics",
+        "Parkour Practice"
+    },
+    ["Sleepy Hub"] = {
+        "Sleepy Theme", "Sleepy Notifications", "Night Mode",
+        "Soft Animations", "Minimal Interface", "Sleepy Colors",
+        "Relaxed Crosshair", "Ambient UI", "Compact Display",
+        "Sleepy Preset"
+    },
+    ["Axis Hub"] = {
+        "Axis Theme", "Axis Dashboard", "Axis Statistics",
+        "Axis Notifications", "Axis Color Preset", "Axis Layout",
+        "Axis Performance", "Axis Visualizer", "Axis Compact Mode",
+        "Axis Configuration"
+    },
+    ["Matcha Hub"] = {
+        "Matcha Theme", "Matcha Colors", "Matcha Dashboard",
+        "Matcha Notifications", "Matcha Animations", "Matcha Layout",
+        "Matcha Crosshair", "Matcha Statistics", "Matcha Preset",
+        "Matcha Compact Mode"
+    },
+    ["World & Lighting"] = {
+        "Clock Display", "Lighting Information", "Atmosphere Display",
+        "Brightness Display", "World Information", "Weather Display",
+        "Environment Debugger", "Color Preview", "Time Information",
+        "World Statistics"
+    },
+    ["Utilities"] = {
+        "FPS Display", "Session Timer", "Clock",
+        "Coordinate Display", "Ping Display", "UI Scale",
+        "Quick Notifications", "Reset Interface", "Help Panel",
+        "Debug Console"
+    },
+    ["Lua Studio"] = {
+        "Code Viewer", "Syntax Reference", "Lua Notes",
+        "Function Library", "Code Formatter Helper", "Error Notes",
+        "Script Information", "Variable Inspector", "API Reference",
+        "Developer Mode"
+    },
+    ["Audio Studio"] = {
+        "Music Interface", "Volume Display", "Audio Visualizer",
+        "Sound Notifications", "Mute Interface Sounds", "Audio Settings",
+        "Sound Test", "Music Information", "Audio Preset",
+        "Audio Debugger"
+    },
+    ["Mobile Hub"] = {
+        "Mobile Layout", "Touch Controls", "Large Buttons",
+        "Mobile Notifications", "Touch Indicator", "Compact Sidebar",
+        "Mobile Scaling", "Portrait Layout", "Landscape Layout",
+        "Mobile Preset"
+    },
+    ["AI Assistant"] = {
+        "Assistant Panel", "Help Assistant", "Code Tips",
+        "Lua Help", "Debugging Guide", "Feature Guide",
+        "Project Notes", "Quick Commands", "Developer Tips",
+        "AI Settings"
+    },
+    ["Match Tools"] = {
+        "Match Timer", "Match Statistics", "Round Counter",
+        "Team Information", "Score Display", "Match Notifications",
+        "Session Statistics", "Practice Timer", "Round History",
+        "Match Dashboard"
+    },
+    ["Extra Features"] = {
+        "Custom Theme", "Custom Accent", "Window Transparency",
+        "Draggable Interface", "Show Watermark", "Hide Interface",
+        "Interface Animation", "Configuration Preview",
+        "Feature Counter", "About Pottasium"
+    }
+}
+
+-- Feature state
+local FeatureStates = {}
+
+for _, items in pairs(Features) do
+    for _, name in ipairs(items) do
+        FeatureStates[name] = false
+    end
+end
+
+-- Connect your own game-specific implementations here.
+-- Example:
+-- FeatureHandlers["Sprint Toggle"] = function(enabled)
+--     print("Sprint:", enabled)
+-- end
+local FeatureHandlers = {}
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PottasiumGG_V5"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 100
+ScreenGui.Parent = PlayerGui
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 680, 0, 450)
+Main.Position = UDim2.new(0.5, -340, 0.5, -225)
+Main.BackgroundColor3 = Color3.fromRGB(16, 18, 27)
+Main.BorderSizePixel = 0
+Main.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = Main
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(110, 75, 255)
+MainStroke.Thickness = 1.5
+MainStroke.Parent = Main
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 65)
+Header.BackgroundColor3 = Color3.fromRGB(23, 25, 38)
+Header.BorderSizePixel = 0
+Header.Parent = Main
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+HeaderCorner.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -100, 0, 32)
+Title.Position = UDim2.new(0, 18, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "POTTASIUM.GG"
+Title.TextColor3 = Color3.fromRGB(175, 140, 255)
+Title.TextSize = 23
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1, -100, 0, 20)
+Subtitle.Position = UDim2.new(0, 19, 0, 37)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "V5 PREMIUM"
+Subtitle.TextColor3 = Color3.fromRGB(150, 155, 175)
+Subtitle.TextSize = 10
+Subtitle.Font = Enum.Font.Gotham
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.Parent = Header
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 34, 0, 34)
+Close.Position = UDim2.new(1, -46, 0, 14)
+Close.BackgroundColor3 = Color3.fromRGB(170, 55, 75)
+Close.Text = "X"
+Close.TextColor3 = Color3.new(1, 1, 1)
+Close.TextSize = 15
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Header
+
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 8)
+
+Close.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Sidebar
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.new(0, 175, 1, -85)
+Sidebar.Position = UDim2.new(0, 10, 0, 75)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22, 24, 35)
+Sidebar.BorderSizePixel = 0
+Sidebar.ScrollBarThickness = 3
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+Sidebar.Parent = Main
+
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 8)
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0, 6)
+SideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SideLayout.Parent = Sidebar
+
+local SidePadding = Instance.new("UIPadding")
+SidePadding.PaddingTop = UDim.new(0, 9)
+SidePadding.Parent = Sidebar
+
+-- Content
+local Content = Instance.new("ScrollingFrame")
+Content.Size = UDim2.new(1, -205, 1, -115)
+Content.Position = UDim2.new(0, 195, 0, 80)
+Content.BackgroundColor3 = Color3.fromRGB(20, 22, 32)
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 4
+Content.CanvasSize = UDim2.new(0, 0, 0, 0)
+Content.Parent = Main
+
+Instance.new("UICorner", Content).CornerRadius = UDim.new(0, 8)
+
+local ContentLayout = Instance.new("UIListLayout")
+ContentLayout.Padding = UDim.new(0, 8)
+ContentLayout.Parent = Content
+
+local ContentPadding = Instance.new("UIPadding")
+ContentPadding.PaddingTop = UDim.new(0, 10)
+ContentPadding.PaddingLeft = UDim.new(0, 10)
+ContentPadding.PaddingRight = UDim.new(0, 10)
+ContentPadding.Parent = Content
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -205, 0, 23)
+Status.Position = UDim2.new(0, 195, 1, -29)
+Status.BackgroundTransparency = 1
+Status.Text = "READY"
+Status.TextColor3 = Color3.fromRGB(160, 145, 255)
+Status.TextSize = 11
+Status.Font = Enum.Font.Gotham
+Status.TextXAlignment = Enum.TextXAlignment.Left
+Status.Parent = Main
+
+local function updateCanvas()
+    task.wait()
+    Content.CanvasSize = UDim2.new(
+        0, 0, 0, ContentLayout.AbsoluteContentSize.Y + 20
+    )
+    Sidebar.CanvasSize = UDim2.new(
+        0, 0, 0, SideLayout.AbsoluteContentSize.Y + 20
+    )
+end
+
+local function clearFeatures()
+    for _, child in ipairs(Content:GetChildren()) do
+        if child:IsA("GuiObject") then
+            child:Destroy()
+        end
+    end
+end
+
+local function createFeature(name)
+    local Card = Instance.new("Frame")
+    Card.Name = name
+    Card.Size = UDim2.new(1, -10, 0, 49)
+    Card.BackgroundColor3 = Color3.fromRGB(30, 33, 47)
+    Card.BorderSizePixel = 0
+    Card.Parent = Content
+
+    Instance.new("UICorner", Card).CornerRadius = UDim.new(0, 7)
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -105, 1, 0)
+    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = name
+    Label.TextColor3 = Color3.fromRGB(230, 230, 240)
+    Label.TextSize = 12
+    Label.Font = Enum.Font.GothamMedium
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Card
+
+    local Toggle = Instance.new("TextButton")
+    Toggle.Size = UDim2.new(0, 72, 0, 28)
+    Toggle.Position = UDim2.new(1, -82, 0.5, -14)
+    Toggle.BackgroundColor3 = Color3.fromRGB(65, 68, 85)
+    Toggle.TextColor3 = Color3.new(1, 1, 1)
+    Toggle.TextSize = 11
+    Toggle.Font = Enum.Font.GothamBold
+    Toggle.Parent = Card
+
+    Instance.new("UICorner", Toggle).CornerRadius = UDim.new(0, 6)
+
+    local function refresh()
+        local enabled = FeatureStates[name]
+        Toggle.Text = enabled and "ON" or "OFF"
+        Toggle.BackgroundColor3 = enabled
+            and Color3.fromRGB(110, 75, 230)
+            or Color3.fromRGB(65, 68, 85)
+    end
+
+    refresh()
+
+    Toggle.MouseButton1Click:Connect(function()
+        FeatureStates[name] = not FeatureStates[name]
+        refresh()
+
+        local enabled = FeatureStates[name]
+        local handler = FeatureHandlers[name]
+
+        if handler then
+            local success, err = pcall(handler, enabled)
+            if not success then
+                warn("[POTTASIUM] Feature error:", name, err)
+                Status.Text = "ERROR: " .. name
+                return
+            end
+        end
+
+        Status.Text = name .. (enabled and " ENABLED" or " DISABLED")
+    end)
+end
+
+local function showCategory(category)
+    clearFeatures()
+
+    for _, name in ipairs(Features[category]) do
+        createFeature(name)
+    end
+
+    updateCanvas()
+end
+
+-- Category buttons
+for category in pairs(Features) do
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -12, 0, 36)
+    Button.BackgroundColor3 = Color3.fromRGB(34, 36, 51)
+    Button.Text = category
+    Button.TextColor3 = Color3.fromRGB(225, 225, 240)
+    Button.TextSize = 10
+    Button.Font = Enum.Font.GothamMedium
+    Button.Parent = Sidebar
+
+    Instance.new("UICorner", Button).CornerRadius = UDim.new(0, 6)
+
+    Button.MouseButton1Click:Connect(function()
+        showCategory(category)
+    end)
+end
+
+updateCanvas()
+
+-- Dragging (mouse and touch)
+local dragging = false
+local dragStart
+local startPosition
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = Main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+showCategory("Combat Training")
+
+print("[POTTASIUM.GG] V5 PREMIUM loaded.")
